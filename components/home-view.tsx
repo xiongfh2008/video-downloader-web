@@ -874,12 +874,17 @@ export function HomeView({ lang, dict }: { lang: Lang; dict: Dictionary }) {
               : `${API_BASE_URL}${task.download_url}`
             : `${FILE_API_BASE_URL}/${created.task_id}`;
 
-          const iframe = document.createElement("iframe");
-          iframe.src = fileUrl;
-          iframe.style.display = "none";
-          iframe.setAttribute("aria-hidden", "true");
-          document.body.appendChild(iframe);
-          window.setTimeout(() => iframe.remove(), 60_000);
+          // 隐藏 iframe 在移动端无法触发下载：iOS Safari 会忽略 iframe 导航到
+          // attachment 响应，Android Chrome 会拦截非顶层 frame 发起的下载，
+          // App 内置浏览器（微信/QQ）同样无效。改为顶层锚点导航，由后端的
+          // Content-Disposition: attachment 保证浏览器进入下载流程且不离开页面。
+          const anchor = document.createElement("a");
+          anchor.href = fileUrl;
+          anchor.rel = "noopener";
+          anchor.style.display = "none";
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
 
           setDownloadProgress(100);
           // 成功后乐观扣减展示；下次加载会以服务端数据校正。
