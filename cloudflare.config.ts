@@ -3,7 +3,7 @@
 export default defineConfig({
   worker: defineWorker({
     name: "video-downloader-web",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./worker",
     compatibilityDate: "2026-10-03",
     compatibilityFlags: ["nodejs_compat"],
 
